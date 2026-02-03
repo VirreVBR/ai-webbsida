@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8" />
+    <title>Spelbetyg med login</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            padding: 20px;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            max-width: 500px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        input, button {
+            padding: 8px;
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .game {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .stars {
+            color: gold;
+            margin-left: 10px;
+        }
+
+        a {
+            text-decoration: none;
+            color: #0066cc;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Spelbetyg med login ⭐</h1>
+
+    <div class="card" id="loginCard">
+        <h3>Logga in</h3>
+        <input id="user" placeholder="Användarnamn">
+        <input id="pass" type="password" placeholder="Lösenord">
+        <button onclick="login()">Logga in</button>
+    </div>
+
+    <div class="card" id="addGameCard" style="display:none;">
+        <label>Spelnamn</label>
+        <input id="gameName" type="text" placeholder="Ex. Minecraft" />
+
+        <label>Länk till spelet</label>
+        <input id="gameLink" type="url" placeholder="https://..." />
+
+        <button onclick="addGame()">Lägg till spel</button>
+    </div>
+
+    <div class="card">
+        <h3>Spel</h3>
+        <div id="gameList"></div>
+    </div>
+
+    <script>
+        function login() {
+            const username = document.getElementById('user').value;
+            const password = document.getElementById('pass').value;
+
+            if (!username || !password) {
+                alert('Fyll i både användarnamn och lösenord');
+                return;
+            }
+
+            // Spara användare lokalt (fake login för skolprojekt)
+            localStorage.setItem('loggedIn', 'true');
+            localStorage.setItem('username', username);
+
+            alert('Inloggad som ' + username);
+            document.getElementById('loginCard').style.display = 'none';
+            document.getElementById('addGameCard').style.display = 'block';
+        }
+
+        function addGame() {
+            if (localStorage.getItem('loggedIn') !== 'true') {
+                alert('Du måste logga in för att lägga till spel');
+                return;
+            }
+
+            const name = document.getElementById('gameName').value;
+            const link = document.getElementById('gameLink').value;
+
+            if (!name || !link) {
+                alert('Fyll i både namn och länk');
+                return;
+            }
+
+            const gameDiv = document.createElement('div');
+            gameDiv.className = 'game';
+
+            const info = document.createElement('span');
+            info.innerHTML = `<a href="${link}" target="_blank">${name}</a>`;
+
+            const rateBtn = document.createElement('button');
+            rateBtn.textContent = 'Rate';
+            rateBtn.onclick = () => rateGame(gameDiv);
+
+            gameDiv.appendChild(info);
+            gameDiv.appendChild(rateBtn);
+
+            document.getElementById('gameList').appendChild(gameDiv);
+
+            document.getElementById('gameName').value = '';
+            document.getElementById('gameLink').value = '';
+        }
+
+        function rateGame(gameDiv) {
+            const rating = Number(prompt('Sätt betyg 1–5'));
+            if (rating < 1 || rating > 5) return;
+
+            let stars = '★'.repeat(rating) + '☆'.repeat(5 - rating);
+
+            let starSpan = gameDiv.querySelector('.stars');
+            if (!starSpan) {
+                starSpan = document.createElement('span');
+                starSpan.className = 'stars';
+                gameDiv.appendChild(starSpan);
+            }
+
+            starSpan.textContent = stars;
+        }
+
+        // Behåll login om man laddar om sidan
+        window.onload = () => {
+            if (localStorage.getItem('loggedIn') === 'true') {
+                document.getElementById('loginCard').style.display = 'none';
+                document.getElementById('addGameCard').style.display = 'block';
+            }
+        };
+    </script>
+
+</body>
+</html>
